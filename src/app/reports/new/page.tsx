@@ -1,50 +1,59 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-export default function NewReportPage() {
-  const [types, setTypes] = useState<{id:number; name:string}[]>([]);
-  const [serviceTypeId, setServiceTypeId] = useState<number | ''>('');
-  const [note, setNote] = useState('');
+type UserRow = { id: number; name: string; role: string };
+type TypeRow = { id: number; name: string };
 
-  useEffect(() => {
-    fetch('/api/types').then(r=>r.json()).then(setTypes);
-  }, []);
+export default function NewReportPage() {
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [types, setTypes] = useState<TypeRow[]>([]);
+  const [userId, setUserId] = useState<number | ''>('');
+  const [serviceTypeId, setServiceTypeId] = useState<number | ''>('');
+  const [solution, setSolution] = useState('');
+
+  useEffect(() => { fetch('/api/users').then(r=>r.json()).then(setUsers); }, []);
+  useEffect(() => { fetch('/api/types').then(r=>r.json()).then(setTypes); }, []);
+
+  const allFilled = !!userId && !!serviceTypeId && solution.trim().length > 0;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!serviceTypeId) return alert('Escolha um tipo');
+    if (!allFilled) return;
     const res = await fetch('/api/reports', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serviceTypeId: Number(serviceTypeId), note: note || undefined }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: Number(userId), serviceTypeId: Number(serviceTypeId), note: solution.trim() }),
     });
-    if (res.ok) { alert('Relatório criado!'); setServiceTypeId(''); setNote(''); }
+    if (res.ok) { alert('Relatório criado!'); setUserId(''); setServiceTypeId(''); setSolution(''); }
     else { const j = await res.json().catch(()=>({})); alert('Erro: ' + (j.error || res.status)); }
   };
 
   return (
-    <div style={{ padding: 16, maxWidth: 520 }}>
+    <div className="page" style={{ maxWidth: 560 }}>
       <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>Novo Relatório</h1>
-      <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
-        <label>
-          <div style={{ fontSize: 12, color: '#555' }}>Tipo de atendimento</div>
-          <select
-            value={serviceTypeId}
-            onChange={(e)=>setServiceTypeId(Number(e.target.value))}
-            style={{ width:'100%', padding: 8 }}
-          >
-            <option value="">Selecione...</option>
-            {types.map(t=> <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-        </label>
+      <form onSubmit={submit} className="card" style={{ display:'grid', gap:12 }}>
+        <label className="label">Funcionário</label>
+        <select className="select" value={userId} onChange={(e)=>setUserId(Number(e.target.value))} required>
+          <option value="">Selecione...</option>
+          {users.map(u=> <option key={u.id} value={u.id}>{u.name}</option>)}
+        </select>
 
-        <label>
-          <div style={{ fontSize: 12, color: '#555' }}>Observações (opcional)</div>
-          <input value={note} onChange={e=>setNote(e.target.value)} style={{ width:'100%', padding: 8 }} />
-        </label>
+        <label className="label">Tipo de atendimento</label>
+        <select className="select" value={serviceTypeId} onChange={(e)=>setServiceTypeId(Number(e.target.value))} required>
+          <option value="">Selecione...</option>
+          {types.map(t=> <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
 
-        <button type="submit" style={{ padding: 10, borderRadius: 8 }}>Salvar</button>
+        <label className="label">Solução</label>
+        <input className="input" value={solution} onChange={(e)=>setSolution(e.target.value)} required />
+
+        <button type="submit" className="btn" disabled={!allFilled} style={{ opacity: allFilled ? 1 : .6 }}>
+          Salvar
+        </button>
       </form>
+
+      <div style={{ marginTop: 16 }}>
+        <a href="/types" style={{ textDecoration:'underline' }}>Gerenciar tipos de atendimento</a>
+      </div>
     </div>
   );
 }

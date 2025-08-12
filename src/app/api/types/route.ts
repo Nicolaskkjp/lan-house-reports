@@ -3,9 +3,11 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const all = url.searchParams.get('all') === '1';
   const rows = await prisma.serviceType.findMany({
-    where: { active: true },
+    where: all ? {} : { active: true },
     orderBy: { name: 'asc' },
   });
   return NextResponse.json(rows);

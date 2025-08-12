@@ -15,15 +15,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center' }}>
-      <form onSubmit={onSubmit} style={{ width: 320, padding: 20, border: '1px solid #ddd', borderRadius: 12 }}>
-        <h1 style={{ fontSize: 20, marginBottom: 12 }}>Entrar</h1>
-        <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>Email</label>
-        <input value={email} onChange={e=>setEmail(e.target.value)} style={{ width:'100%', padding:8, marginBottom:12 }} />
-        <label style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>Senha</label>
-        <input type="password" value={password} onChange={e=>setPassword(e.target.value)} style={{ width:'100%', padding:8, marginBottom:12 }} />
-        {error && <div style={{ color:'red', fontSize:12, marginBottom:12 }}>{error}</div>}
-        <button type="submit" style={{ width:'100%', padding:10, borderRadius:8 }}>Entrar</button>
+    <div className="page" style={{ display:'grid', placeItems:'center', minHeight:'70vh' }}>
+      <form onSubmit={onSubmit} className="card" style={{ width: 360, display:'grid', gap:12 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700 }}>Entrar</h1>
+
+        <label className="label">Email</label>
+        <input className="input" value={email} onChange={(e)=>setEmail(e.target.value)} />
+
+        <label className="label">Senha</label>
+        <input className="input" type="password" value={password} onChange={(e)=>setPassword(e.target.value)} />
+
+        {error && <div style={{ color:'#f87171', fontSize:12 }}>{error}</div>}
+
+        <button type="submit" className="btn">Entrar</button>
       </form>
     </div>
   );

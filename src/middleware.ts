@@ -8,8 +8,10 @@ export const config = {
   matcher: [
     '/dashboard/:path*',
     '/reports/:path*',
+    '/types/:path*',
     '/api/reports/:path*',
     '/api/types/:path*',
+    '/api/users/:path*',
     '/api/stats/:path*',
   ],
 };
