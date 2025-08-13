@@ -37,21 +37,21 @@ export default function TypesPage() {
   return (
     <div className="page" style={{ maxWidth: 720 }}>
       <h1 style={{ fontSize:22, fontWeight:700, marginBottom:12 }}>Tipos de atendimento</h1>
-
+  
       <form onSubmit={add} className="card" style={{ display:'flex', gap:8, marginBottom:12 }}>
         <input className="input" value={name} onChange={e=>setName(e.target.value)} placeholder="Novo tipo..." required />
         <button type="submit" className="btn">Adicionar</button>
       </form>
-
+  
       <div className="card">
         <table className="table">
           <thead><tr><th>Nome</th><th>Status</th><th>Ações</th></tr></thead>
           <tbody>
             {rows.map(t=>(
               <tr key={t.id}>
-                <td>{t.name}</td>
+                <td className="types__name">{t.name}</td>
                 <td>{t.active ? 'Ativo' : 'Inativo'}</td>
-                <td style={{ display:'flex', gap:8 }}>
+                <td className="types__actions">
                   <button className="btn" onClick={()=>rename(t.id, t.name)}>Renomear</button>
                   {t.active
                     ? <button className="btn btn--ghost" onClick={()=>deactivate(t.id)}>Desativar</button>

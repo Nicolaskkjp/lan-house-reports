@@ -13,5 +13,7 @@ export const config = {
     '/api/types/:path*',
     '/api/users/:path*',
     '/api/stats/:path*',
+    '/api/me/:path*', 
+    '/settings/:path*',  
   ],
 };

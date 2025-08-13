@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '@/components/Icon';
+
 
 type Row = {
   id: number;
@@ -37,10 +39,26 @@ export default function ReportsPage() {
     return p.toString();
   }, [page, pageSize, q, userId, typeId, start, end]);
 
-  const load = () => fetch(`/api/reports?${params}`).then(r=>r.json()).then(d=>{ setRows(d.items||[]); setTotal(d.total||0); });
-  useEffect(() => { fetch('/api/users').then(r=>r.json()).then(setUsers); }, []);
-  useEffect(() => { fetch('/api/types').then(r=>r.json()).then(setTypes); }, []);
-  useEffect(() => { load(); }, [params]);
+  const load = async () => {
+    try {
+      const res = await fetch(`/api/reports?${params}`, { cache: 'no-store' });
+  
+      // Se a resposta não for JSON (ex.: HTML de redirect), trate como erro.
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        const text = await res.text();
+        throw new Error(`Resposta não-JSON (status ${res.status}): ${text.slice(0,200)}`);
+      }
+  
+      const d = await res.json();
+      setRows(d.items || []);
+      setTotal(d.total || 0);
+    } catch (e) {
+      console.error('Falha ao carregar /api/reports:', e);
+      alert('Falha ao carregar relatórios. Veja o console para detalhes.');
+    }
+  };
+  
 
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const nameById = useMemo(()=>Object.fromEntries(users.map(u=>[u.id,u.name])),[users]);
@@ -62,13 +80,18 @@ export default function ReportsPage() {
 
   const resetFilters = () => { setQ(''); setUserId(''); setTypeId(''); setStart(''); setEnd(''); setPage(1); };
 
+
+  const [compact, setCompact] = useState(false);
+  useEffect(() => { setCompact(localStorage.getItem('pref.compactTable') === '1'); }, []);
+
+
   return (
     <div className="page">
-      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:12 }}>
-        <h1 style={{ fontSize:22, fontWeight:700 }}>Relatórios</h1>
-        <a href="/reports/new" className="btn">Novo</a>
-        <button onClick={exportCSV} className="btn">Exportar CSV</button>
-      </div>
+      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
+        <h1 style={{ fontSize:22, fontWeight:700, marginRight:'auto' }}>Relatórios</h1>
+        <a href="/reports/new" className="btn btn--primary"><Icon name="plus" />Novo</a>
+        <button onClick={exportCSV} className="btn btn--outline"><Icon name="list" />Exportar CSV</button>
+    </div>
 
       <div className="card" style={{ display:'grid', gap:8, gridTemplateColumns:'1fr 220px 220px 170px 170px 140px', marginBottom:12 }}>
         <input className="input" placeholder="Buscar em Solução..." value={q} onChange={e=>{setQ(e.target.value); setPage(1);}} />
@@ -89,7 +112,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="card" style={{ overflowX:'auto' }}>
-        <table className="table" style={{ minWidth:900 }}>
+        <table className={`table ${compact ? 'compact' : ''}`} style={{ minWidth:900 }}>
           <thead>
             <tr><th>Data/Hora</th><th>Tipo</th><th>Funcionário</th><th>Registrado por</th><th>Solução</th></tr>
           </thead>
