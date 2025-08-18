@@ -4,18 +4,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from '@/components/Icon';
 
-function Item({ href, icon, children }: { href: string; icon: any; children: React.ReactNode }) {
+/** helper simples p/ montar className sem espaços extras */
+const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(' ');
+
+
+function Item({
+  href, icon, children,
+}: { href: string; icon: any; children: React.ReactNode }) {
   const pathname = usePathname();
   const active = pathname === href || pathname.startsWith(href + '/');
-  // data-tip vira tooltip quando a barra está colapsada
   return (
     <Link
       href={href}
-      className={`snav__link ${active ? 'is-active' : ''}`}
-      data-tip={typeof children === 'string' ? children : undefined}
+      className={cx('snav__link', active && 'is-active')}
       aria-current={active ? 'page' : undefined}
     >
       <Icon name={icon} />
@@ -24,42 +28,19 @@ function Item({ href, icon, children }: { href: string; icon: any; children: Rea
   );
 }
 
+
 export default function SideNav() {
   const { data } = useSession();
   const role = (data as any)?.role as 'ADMIN' | 'STAFF' | undefined;
   const name = data?.user?.name || 'Usuário';
   const email = data?.user?.email || '';
 
+  // mobile abre/fecha
   const [openMobile, setOpenMobile] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const pathname = usePathname();
-
-  // fecha menu mobile ao navegar
-  useEffect(() => { setOpenMobile(false); }, [pathname]);
-
-  // persiste colapso
-  useEffect(() => { setCollapsed(localStorage.getItem('ui.sidenav.collapsed') === '1'); }, []);
-  const toggleCollapse = () => {
-    const v = !collapsed;
-    setCollapsed(v);
-    localStorage.setItem('ui.sidenav.collapsed', v ? '1' : '0');
-  };
-
-  // ESC fecha menu mobile
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenMobile(false); };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, []);
-
-  // trava scroll quando menu mobile aberto
-  useEffect(() => {
-    document.body.style.overflow = openMobile ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [openMobile]);
 
   return (
     <>
+      {/* botão hambúrguer só no mobile */}
       <button
         className="snav__toggle"
         onClick={() => setOpenMobile(v => !v)}
@@ -70,12 +51,14 @@ export default function SideNav() {
       </button>
 
       <aside
-        className={`snav ${openMobile ? 'is-open' : ''} ${collapsed ? 'is-collapsed' : ''}`}
+        className={cx('snav', openMobile && 'is-open', openMobile && 'is-expanded')}
         role="navigation"
         aria-label="Menu principal"
+        suppressHydrationWarning
       >
+        {/* Cabeçalho */}
         <div className="snav__head">
-          <Link href="/dashboard" className="snav__brand" aria-label="Ir ao dashboard">
+          <Link href="/dashboard" className="snav__brand" aria-label="Dashboard">
             <Image
               src="/vr-infinity-logo.png"
               alt="VR Infinity"
@@ -85,36 +68,40 @@ export default function SideNav() {
               priority
             />
           </Link>
-          <button
-            className="btn btn--ghost snav__collapse"
-            onClick={toggleCollapse}
-            title={collapsed ? 'Expandir' : 'Recolher'}
-            aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
-          >
-            <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} />
-          </button>
         </div>
 
+        {/* CTA */}
+        <div className="snav__section">
+          <Link href="/reports/new" className="snav__cta" aria-label="Novo Relatório">
+            <Icon name="plus" />
+            <span className="txt">Novo Relatório</span>
+          </Link>
+        </div>
+
+        {/* Menu */}
         <nav className="snav__menu">
-          <Item href="/dashboard" icon="home">Dashboard</Item>
-          <Item href="/reports" icon="list">Relatórios</Item>
-          <Item href="/reports/new" icon="plus">Novo</Item>
-          {role === 'ADMIN' && <Item href="/types" icon="tag">Tipos</Item>}
-          <Item href="/settings" icon="settings">Configurações</Item>
+          {role === 'ADMIN' && <Item href="/dashboard" icon="home">Dashboard</Item>}
+          {role === 'ADMIN' && <Item href="/reports" icon="list">Relatórios</Item>}
+          {role === 'ADMIN' && <Item href="/users" icon="user">Usuários</Item>}
+          {role === 'ADMIN' && <Item href="/settings" icon="settings">Configurações</Item>}
         </nav>
 
+        {/* Rodapé */}
         <div className="snav__footer">
           <div className="user">
             <div className="avatar" aria-hidden>
-              {(name.split(' ')[0]?.[0] || 'V')}{(name.split(' ')[1]?.[0] || 'R')}
+              {(name.split(' ')[0]?.[0] || 'V')}
+              {(name.split(' ')[1]?.[0] || 'R')}
             </div>
             <div className="user__meta">
               <div className="user__name" title={email}>{name}</div>
               <span className="badge">{role || '—'}</span>
             </div>
           </div>
+
+          {/* “Sair” só aparece quando a barra está aberta (hover/expandida) */}
           <button
-            className="btn btn--ghost"
+            className="btn btn--ghost snav__logout"
             onClick={() => signOut({ callbackUrl: '/login' })}
             title="Sair"
           >
@@ -124,7 +111,13 @@ export default function SideNav() {
         </div>
       </aside>
 
-      {openMobile && <div className="snav__scrim" onClick={() => setOpenMobile(false)} aria-hidden />}
+      {openMobile && (
+        <div
+          className="snav__scrim"
+          onClick={() => setOpenMobile(false)}
+          aria-hidden
+        />
+      )}
     </>
   );
 }

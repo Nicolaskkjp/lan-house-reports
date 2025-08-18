@@ -27,94 +27,124 @@ a{color:inherit; text-decoration:none}
 .page{max-width:1000px; margin-inline:auto;}
 @media (max-width:900px){ .content{padding-top:60px;} }
 
-/* ===== SIDENAV ===== */
+/* ===== SIDENAV - abre ao hover ===== */
 .snav{
   position:sticky; top:0; height:100vh;
-  width:240px; flex:0 0 240px;
+  width:76px; flex:0 0 76px;         /* base colapsada */
   background:#12131b; border-right:1px solid var(--border);
   display:flex; flex-direction:column; z-index:40;
   transition: width .18s ease;
-  will-change: width;
 }
-.snav.is-collapsed{ width:76px; flex-basis:76px; }
+/* expandida no hover (desktop) ou quando .is-expanded (mobile aberto) */
+.snav:hover,
+.snav.is-expanded { width:240px; flex-basis:240px; }
 
-/* topo */
+/* Cabeçalho */
 .snav__head{
   height:64px; display:flex; align-items:center; gap:8px;
   padding:0 10px; border-bottom:1px solid var(--border);
 }
-.snav__brand{display:flex; align-items:center; gap:10px;}
-.brand__logo{width:160px; height:auto; transition: width .18s ease;}
-.snav__collapse{margin-left:auto; padding:6px 8px; border-radius:10px}
-.snav__collapse:hover{background:var(--hover)}
+.brand__logo{ width:42px; height:auto; transition: width .18s ease; }
+.snav:hover .brand__logo,
+.snav.is-expanded .brand__logo{ width:160px; }
 
-/* links */
-.snav__menu{padding:12px; display:flex; flex-direction:column; gap:6px;}
-.snav__link{
-  position:relative;
+/* CTA */
+.snav__section{ padding:12px 16px; border-bottom:1px solid var(--border); }
+.snav__cta{
   display:flex; align-items:center; gap:10px;
-  padding:10px 12px; border-radius:12px;
-  color:#d7d9e0; border:1px solid transparent; background:transparent;
-  transition: background .15s ease, border-color .15s ease;
+  justify-content:center;
+  width:44px; height:44px; padding:0; border-radius:14px;    /* circular quando fechada */
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  border:1px solid rgba(255,255,255,.15); color:#fff; font-weight:600;
+  transition: all .18s ease;
 }
-.snav__link .txt{ transition: opacity .15s ease, transform .15s ease; }
-.snav__link:hover{background:var(--hover);}
-.snav__link.is-active{background:linear-gradient(90deg,var(--brand),var(--brand-2)); color:white;}
+.snav__cta .txt{ opacity:0; width:0; transform:translateX(-6px); pointer-events:none; }
+.snav:hover .snav__cta,
+.snav.is-expanded .snav__cta{
+  width:100%; height:44px; padding:0 14px; border-radius:12px; justify-content:flex-start;
+}
+.snav:hover .snav__cta .txt,
+.snav.is-expanded .snav__cta .txt{ opacity:1; width:auto; transform:none; }
 
-/* rodapé */
+/* Links */
+.snav__menu{ padding:12px; display:flex; flex-direction:column; gap:6px; }
+.snav__link{
+  display:flex; align-items:center; gap:10px; justify-content:center;
+  padding:10px 12px; border-radius:12px; color:#d7d9e0;
+  border:1px solid transparent; transition: background .15s ease, border-color .15s ease;
+}
+.snav__link:hover{ background:var(--hover); }
+.snav__link.is-active{ background:linear-gradient(90deg,var(--brand),var(--brand-2)); color:#fff; }
+.snav__link .txt{ opacity:0; width:0; transform:translateX(-6px); pointer-events:none; transition:.15s; }
+.snav:hover .snav__link,
+.snav.is-expanded .snav__link{ justify-content:flex-start; }
+.snav:hover .snav__link .txt,
+.snav.is-expanded .snav__link .txt{ opacity:1; width:auto; transform:none; }
+
+/* Rodapé */
 .snav__footer{
-  margin-top:auto; padding:12px; border-top:1px solid var(--border);
+  margin-top:auto; padding:12px 16px; border-top:1px solid var(--border);
   display:flex; align-items:center; justify-content:space-between; gap:8px;
 }
-.user{display:flex; align-items:center; gap:10px;}
+.user{ display:flex; align-items:center; gap:10px; }
 .avatar{
-  width:28px; height:28px; border-radius:50%;
-  display:grid; place-items:center; font-weight:800; font-size:12px;
-  color:white; background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  font-weight:800; font-size:12px; color:white;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
   border:1px solid rgba(255,255,255,.15);
 }
-.user__name{max-width:140px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user__meta{ display:none; }
+.snav:hover .user__meta,
+.snav.is-expanded .user__meta{ display:block; }
+.snav__logout{ display:none; }
+.snav:hover .snav__logout,
+.snav.is-expanded .snav__logout{ display:inline-flex; }
 
-/* --- comportamento colapsado --- */
-.snav.is-collapsed .brand__logo{ width:42px; }
-.snav.is-collapsed .snav__link{ justify-content:center; }
-.snav.is-collapsed .snav__link .txt{
-  opacity:0; transform:translateX(-6px); width:0; pointer-events:none;
-}
-.snav.is-collapsed .user__meta{ display:none; }
-.snav.is-collapsed .snav__collapse{ transform:rotate(180deg); }
-
-/* Tooltip quando colapsada */
-.snav.is-collapsed .snav__link:hover::after{
-  content: attr(data-tip);
-  position:absolute; left:64px; top:50%; transform:translateY(-50%);
-  background:#1a1d2a; color:#e9eaee; border:1px solid var(--border);
-  padding:6px 8px; border-radius:8px; font-size:12px; white-space:nowrap;
-  box-shadow:0 10px 30px rgba(0,0,0,.35);
-}
-
-/* mobile */
+/* Botão hambúrguer e overlay (mobile) */
 .snav__toggle{
   display:none; position:fixed; left:12px; top:12px; z-index:60;
   background:#202338; border:1px solid var(--border); color:var(--text);
   padding:8px 10px; border-radius:10px;
 }
-.snav__scrim{
-  display:none;
-}
+.snav__scrim{ display:none; }
+
 @media (max-width:900px){
   .snav{
-    position:fixed; left:0; top:0; transform:translateX(-100%);
-    transition: transform .2s ease;
+    position:fixed; left:0; top:0;
+    transform:translateX(-100%); transition: transform .2s ease;
   }
   .snav.is-open{ transform:translateX(0); }
   .snav__toggle{ display:inline-flex; align-items:center; gap:6px; }
-  .snav__scrim{
-    display:block; position:fixed; inset:0;
-    background:rgba(0,0,0,.45); backdrop-filter: blur(2px);
-    z-index:55; opacity:1; transition: opacity .15s ease;
-  }
+  .snav__scrim{ display:block; position:fixed; inset:0; background:rgba(0,0,0,.45); backdrop-filter: blur(2px); z-index:55; }
 }
+
+/* Garante que nada vaze quando fechada */
+.snav{ overflow: hidden; }
+
+/* Esconde QUALQUER botão do rodapé quando a barra estiver fechada */
+.snav:not(:hover):not(.is-expanded) .snav__footer .btn{
+  display: none !important;
+}
+
+/* Regras explícitas para o botão Sair */
+.snav .snav__logout{
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.snav:hover .snav__logout,
+.snav.is-expanded .snav__logout{
+  display: inline-flex !important;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* (opcional) se quiser manter só o ícone visível quando aberta, senão pode remover */
+.snav .snav__logout .txt{ display:none; }
+.snav:hover .snav__logout .txt,
+.snav.is-expanded .snav__logout .txt{ display:inline; }
+
+
 
 
 /* ===== UI ELEMENTS ===== */
@@ -168,4 +198,101 @@ a{color:inherit; text-decoration:none}
 }
 @media (max-width: 1000px){
   .grid-2{ grid-template-columns: 1fr; }
+}
+
+/* ===== Login (responsivo) ===== */
+.login{
+  min-height: 100dvh;          /* usa viewport real no mobile */
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 24px);
+}
+
+.login__card{
+  width: clamp(288px, 92vw, 380px); /* não fica largo demais no desktop nem espremido no mobile */
+  background:
+    radial-gradient(900px 300px at 50% -15%, rgba(99,102,241,.10), transparent 60%),
+    var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(16px, 4.8vw, 22px) clamp(14px, 4.5vw, 20px);
+  box-shadow: 0 28px 70px rgba(0,0,0,.38);
+  display: grid;
+  gap: clamp(10px, 2.6vw, 12px);
+}
+
+.login__brand{ display: grid; place-items: center; margin-bottom: 2px; }
+.login__logo{ width: clamp(120px, 35vw, 150px); height: auto; } /* controla a logo */
+
+.login__title{
+  text-align: center;
+  font-size: clamp(18px, 2.6vw, 22px);
+  font-weight: 800;
+  margin: 2px 0 6px;
+}
+
+.field{ position: relative; }
+.field .i{
+  position: absolute; left: 12px; bottom: 12px;
+  opacity: .7; pointer-events: none;
+}
+.field .i svg{ width: 18px; height: 18px; }
+
+/* Inputs com respiro e ajuste p/ botão de “mostrar senha” */
+.field .input{
+  padding-left: 40px;                          /* espaço pro ícone */
+  padding-right: clamp(56px, 18vw, 86px);      /* espaço pro botão Mostrar/Ocultar */
+}
+
+/* Botão Mostrar/Ocultar compacto e responsivo */
+.toggle-pw{
+  position: absolute; right: 10px; bottom: 8px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); border-radius: 10px;
+  font-size: 11px; padding: 6px 8px; cursor: pointer;
+  transition: background .15s ease,color .15s ease;
+}
+.toggle-pw:hover{ background: var(--hover); color: var(--text); }
+
+/* Mensagem de erro */
+.login__error{
+  background: rgba(239,68,68,.12);
+  color: #fecaca;
+  border: 1px solid #7f1d1d;
+  padding: 8px 10px; border-radius: 12px;
+  font-size: 12px; text-align: center;
+}
+
+/* Botão “Entrar” ocupando a largura do card, sem afetar outros botões do app */
+.login__card .btn{ width: 100%; }
+
+/* Pequenos ajustes extras em telas muito estreitas */
+@media (max-width: 360px){
+  .field .i{ left: 10px; bottom: 11px; }
+  .toggle-pw{ right: 8px; padding: 5px 7px; }
+}
+
+/* ===== Toasts ===== */
+.toast__wrap{
+  position: fixed; right: 16px; top: 16px; z-index: 80;
+  display: grid; gap: 8px; width: min(360px, 92vw);
+}
+.toast{
+  display:flex; align-items:center; gap:10px;
+  background: #141725; border: 1px solid var(--border);
+  padding: 10px 12px; border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+  animation: toastIn .18s ease;
+}
+.toast__dot{
+  width:10px; height:10px; border-radius:999px; flex:0 0 10px;
+  background: var(--brand);
+}
+.toast__msg{ line-height:1.2 }
+.toast--success .toast__dot{ background:#22c55e; }
+.toast--error   .toast__dot{ background:#ef4444; }
+
+@keyframes toastIn{
+  from { transform: translateY(-6px); opacity:0; }
+  to   { transform: translateY(0); opacity:1; }
 }

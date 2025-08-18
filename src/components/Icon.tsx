@@ -4,7 +4,8 @@ import React from 'react';
 type IconName =
   | 'home' | 'list' | 'plus' | 'tag'
   | 'settings' | 'logout' | 'user' | 'chart'
-  | 'chevron-left' | 'chevron-right' | 'menu';
+  | 'chevron-left' | 'chevron-right' | 'menu'
+  | 'lock';
 
 
 export default function Icon({
@@ -31,6 +32,8 @@ case 'chevron-right':
   return (<svg {...common}><path d="M9 6l6 6-6 6"/></svg>);
 case 'menu':
   return (<svg {...common}><path d="M3 6h18M3 12h18M3 18h18"/></svg>);
+case 'lock':
+  return (<svg {...common}><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>);
 
   }
 }
