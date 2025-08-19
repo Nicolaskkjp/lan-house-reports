@@ -83,6 +83,7 @@ export default function SideNav() {
           {role === 'ADMIN' && <Item href="/dashboard" icon="home">Dashboard</Item>}
           {role === 'ADMIN' && <Item href="/reports" icon="list">Relatórios</Item>}
           {role === 'ADMIN' && <Item href="/users" icon="user">Usuários</Item>}
+          {role === 'ADMIN' && <Item href="/types" icon="tag">Tipos</Item>}
           {role === 'ADMIN' && <Item href="/settings" icon="settings">Configurações</Item>}
         </nav>
 
